@@ -97,7 +97,7 @@
     { factor: 0.39, base: 482, height: 52, left: -585, right: 2130, spacing: 11, seed: 81, night: 0x203944, day: 0x4c7779 },
     { factor: 0.56, base: 517, height: 89, left: -655, right: 2240, spacing: 17, seed: 127, night: 0x132b33, day: 0x31565a }
   ];
-  const nearTrees = [[21,173],[181,155],[216,98],[351,126],[479,188],[525,107],[652,229],[674,151],[785,122],[901,159],[935,103],[1027,83],[1497,117],[1570,182],[1652,99],[1738,205],[1776,143],[1875,100],[2006,170],[2040,115],[2167,97],[2504,157],[2568,212],[2695,92],[2730,152],[2844,124],[2979,210]];
+  const nearTrees = [[21,173],[181,155],[216,98],[351,126],[479,188],[525,107],[645,194],[684,93],[785,122],[921,139],[958,86],[1027,83],[1497,117],[1570,182],[1652,99],[1738,205],[1776,143],[1875,100],[2006,170],[2040,115],[2167,97],[2504,145],[2568,164],[2689,65],[2979,116]];
 
   function pine(ctx, x, y, height, seed, dark, snow) {
     const spread = height * (0.15 + random(seed + 6) * 0.09);
@@ -386,6 +386,289 @@
     ctx.restore();
   }
 
+  const westWall = [-160,448,-64,414,18,425,84,393,119,399,177,364,227,373,276,338,335,355,371,325,413,337,458,320,500,344,546,348,570,374,612,386,629,415,661,435,702,444,740,495,755,550,-160,550];
+  const eastWall = [700,545,731,490,782,473,802,435,858,416,891,382,925,391,954,359,988,363,1021,348,1056,369,1109,385,1153,436,1158,551];
+
+  function etchedRock(ctx, outline, left, span, top, seed, l) {
+    const shade = tone(0x28414d,0x5e7e85,l);
+    const highlight = tone(0x8aa4a5,0xc5d2cb,l);
+    const gradient = ctx.createLinearGradient(0,top,0,530);
+    gradient.addColorStop(0,tone(0x62828a,0x8faeb0,l));
+    gradient.addColorStop(1,tone(0x213d48,0x4e6e76,l));
+    polygon(ctx,outline,gradient);
+    ctx.save();
+    trace(ctx,outline);
+    ctx.clip();
+    for (let i = 0; i < 57; i++) {
+      const id = seed + i * 67;
+      const x = left + random(id) * span;
+      const y = top + random(id + 17) * (550 - top);
+      const run = 12 + random(id + 7) * 111;
+      const dip = 4 + run * .19;
+      ctx.globalAlpha = 0.14 + random(id + 3) * .35;
+      stroke(ctx,[x,y,x+run*.26,y+dip*.31,x+run*.42,y+dip*.8,x+run*.8,y+dip*.82,x+run,y+dip],i%3 ? highlight : shade,0.45+random(id+8)*2);
+    }
+    ctx.restore();
+  }
+
+  function icefall(ctx, x, y, width, drop, seed, l) {
+    const deep = tone(0x3c657b,0x78acb8,l);
+    const turquoise = tone(0x5b899b,0x9dc6c9,l);
+    const frost = tone(0x829fa9,0xc7dbd5,l);
+    const light = tone(0xc2cdc4,0xe3e9d8,l);
+    ctx.save();
+    ctx.translate(x,y);
+    const ice = [0,0,width*.23,-7,width*.53,-2,width*.83,5,width,9,width*.96,drop*.35,width*.8,drop*.72,width*.73,drop*.92,width*.62,drop,width*.49,drop*.94,width*.18,drop,width*.13,drop*.69,width*.05,drop*.28];
+    polygon(ctx,ice,deep);
+    for (let i = 0; i < 14; i++) {
+      const seedling = seed + i * 49;
+      const from = i / 15 * width;
+      const run = width * (.051 + random(seedling)*.095);
+      const end = from*.73 + width*.093;
+      const descent = drop * (.51 + random(seedling+7)*.48);
+      const head = (random(seedling+37) - .45) * 14;
+      polygon(ctx,[from,head,from+run,head+2,from+run*.91,descent*.39,end+run*.73,descent*.71,end+run*.22,descent,end,descent*.46,from+run*.11,descent*.23],i%4===1 ? frost : turquoise);
+      if (i%4 !== 3) stroke(ctx,[from+run*.62,head+7,from+run*.48,descent*.37,end+run*.33,descent*.7,end+run*.19,descent*.87],i%2 ? light : frost,.6+random(seedling+18)*1.4);
+    }
+    polygon(ctx,[-6,1,width*.18,-8,width*.42,-10,width*.62,-4,width*.92,-2,width+4,9,width*.75,8,width*.51,4,width*.36,8,width*.24,3,width*.09,9],light);
+    const bottom = drop + 6;
+    polygon(ctx,[-width*.42,bottom+12,-width*.15,bottom+4,width*.16,bottom-8,width*.35,bottom-4,width*.62,bottom-7,width*.88,bottom-3,width*1.35,bottom+9,width*1.19,bottom+17,width*.35,bottom+18],frost);
+    for (let i=0; i<10; i++) {
+      const salt = seed + i * 19;
+      const dx = (random(salt)*1.51-.29)*width;
+      const dy = bottom + random(salt+8)*16-4;
+      stroke(ctx,[dx,dy,dx+width*.14,dy-2,dx+width*.24,dy-1.1],i%3 ? light : deep,.7+random(salt+57));
+    }
+    ctx.restore();
+  }
+
+  function gullyPrint(ctx, l) {
+    const snow = tone(0xa7b9b9,0xd8e2d5,l);
+    const frost = tone(0x75969f,0xacbec0,l);
+    const shale = tone(0x4b6a75,0x6e8d96,l);
+    const dark = tone(0x2f505c,0x4f737c,l);
+    etchedRock(ctx,westWall,-150,880,320,753,l);
+    etchedRock(ctx,eastWall,710,470,350,395,l);
+
+    polygon(ctx,[-145,470,11,457,62,469,123,450,166,457,202,435,250,430,301,405,359,414,396,393,420,397,450,375,485,369,521,385,543,408,508,401,468,409,426,421,390,421,362,449,291,448,244,471,182,476,140,490,64,486,-44,510,-145,515],shale);
+    polygon(ctx,[179,364,227,373,276,338,335,355,371,325,413,337,458,320,500,344,546,348,570,374,612,386,629,415,612,412,587,401,560,390,537,371,493,372,463,343,438,354,418,352,399,370,373,353,346,373,325,369,304,378,263,362,227,384,199,379,173,386],frost);
+    polygon(ctx,[370,326,412,337,458,321,502,345,546,348,565,365,533,361,495,365,467,337,448,341,431,348,414,347,395,356,371,340,341,355],snow);
+    polygon(ctx,[500,370,521,387,508,406,528,417,511,439,521,451,502,474,507,488,488,514,432,521,442,495,429,485,448,467,455,445,473,428,464,419],dark);
+    polygon(ctx,[539,409,561,409,602,418,612,431,653,440,678,463,700,477,714,494,752,533,673,529,647,499,617,480,594,480,572,457,552,450],shale);
+    polygon(ctx,[410,427,441,418,457,426,432,433,412,455,381,457,358,472,314,472,361,451,382,453],frost);
+    polygon(ctx,[1021,348,1056,369,1109,385,1153,436,1121,415,1090,410,1063,382,1030,367,1007,371,984,367,954,382,939,385,925,402,895,396,857,428,824,435,805,458,770,485,803,435,858,416,891,382,925,391,954,359,988,363],frost);
+    polygon(ctx,[982,367,1018,350,1045,366,1033,371,1017,366,1000,375,979,372,954,388,942,386,927,398,911,395,950,369,962,369],snow);
+    polygon(ctx,[903,406,925,401,908,420,909,442,887,465,889,475,859,500,843,517,815,533,765,534,817,491,840,486,865,454,882,448,869,442],dark);
+    ctx.save();
+    trace(ctx,westWall);
+    ctx.clip();
+    ctx.globalAlpha = .44;
+    for (const [x,y,w] of [[44,427,44],[124,419,51],[187,400,39],[217,417,51],[285,378,35],[318,406,51],[372,371,44],[415,385,66],[444,369,48],[337,444,39],[342,462,54],[402,468,63],[377,494,56],[418,505,34],[497,451,36],[542,469,54],[607,491,39]]) {
+      stroke(ctx,[x,y,x+w*.21,y-2,x+w*.45,y+1,x+w*.61,y+1,x+w,y+7],snow,.93);
+      stroke(ctx,[x+6,y+3,x+w*.49,y+4,x+w*.55,y+7,x+w*.9,y+9],dark,1.1);
+    }
+    ctx.restore();
+
+    polygon(ctx,[366,530,427,514,455,511,502,514,536,507,593,518,644,508,676,515,717,504,749,507,784,494,819,501,857,517,889,516,941,532,1016,542,1086,555,378,554],frost);
+    polygon(ctx,[398,532,465,528,500,517,540,519,564,527,609,528,657,516,681,521,711,512,749,513,793,504,814,511,853,521,896,522,916,529,865,528,831,531,792,518,757,519,726,530,688,530,647,538,604,534,558,535,516,531,483,543,439,542],dark);
+    icefall(ctx,498,390,109,122,597,l);
+    icefall(ctx,597,417,45,93,104,l);
+    icefall(ctx,812,455,38,58,188,l);
+    icefall(ctx,886,408,65,103,269,l);
+
+    for (let i=0;i<48;i++) {
+      const seed = 334 + i*44;
+      const x = 96 + random(seed)*974;
+      const y = 517 + random(seed+71)*26;
+      const run = 5 + random(seed+8)*25;
+      ctx.globalAlpha = .36;
+      stroke(ctx,[x,y,x+run*.37,y-2,x+run*.7,y-1,x+run,y-2],i%4 ? snow : dark,.55+random(seed+2));
+    }
+    ctx.globalAlpha = 1;
+    for (const [x,y,h] of [[112,468,23],[185,438,26],[242,416,34],[264,415,19],[303,403,33],[324,407,22],[365,395,27],[402,393,24],[420,389,35],[447,377,25],[671,508,31],[706,518,36],[720,510,22],[757,508,23],[778,499,38],[802,493,17],[975,464,33],[1005,462,26],[1020,474,41],[1054,474,36],[1075,490,47],[1092,488,23],[1111,503,45],[1122,500,38]]) {
+      pine(ctx,x,y,h,x,dark,frost);
+    }
+  }
+
+  const slideWall = [2204,501,2270,471,2351,450,2394,426,2423,401,2460,406,2507,381,2535,343,2581,350,2618,323,2664,329,2718,286,2747,293,2788,249,2829,257,2867,215,2907,247,2934,232,2992,261,3025,310,3053,322,3089,374,3137,408,3225,494,3225,564,2204,564];
+  const release = [2410,524,2470,507,2522,499,2562,480,2595,472,2634,442,2682,419,2706,391,2742,378,2762,347,2797,328,2809,302,2847,278,2867,247,2889,253,2876,279,2905,282,2918,299,2897,314,2885,340,2894,366,2858,392,2845,412,2810,427,2784,450,2741,451,2739,478,2697,489,2658,514,2605,520,2575,538,2462,548,2387,543];
+
+  function railwayPrint(ctx, l) {
+    const iron = tone(0x424b4d,0x535c59,l);
+    const wood = tone(0x5c5851,0x887763,l);
+    const dark = tone(0x343f41,0x575650,l);
+    const rim = tone(0x90968d,0xb7aa95,l);
+    const powder = tone(0x9caaa9,0xd7ddd1,l);
+    const deck = x => 501 - (x-2360)*.052 + Math.sin(x*.027)*1.3;
+    const bed = tone(0x69858e,0x9eb2b4,l);
+    polygon(ctx,[2730,526,2750,514,2767,511,2784,515,2810,512,2826,514,2845,506,2865,506,2884,503,2907,505,2916,494,2934,497,2955,484,2972,484,2997,493,2979,499,2961,496,2930,508,2893,514,2855,515,2837,523,2804,530,2778,526,2752,534],bed);
+    for (const [x,skew,h] of [[2400,-1,12],[2437,1,22],[2473,1,28],[2509,-1,35],[2546,0,42],[2583,2,47],[2621,1,53],[2658,1,53],[2692,-5,42],[2772,9,29],[2818,2,34],[2850,-2,25],[2887,-2,29],[2920,4,23],[2957,4,12]]) {
+      const y = deck(x)+4;
+      const f = Math.max(8,h*.26);
+      polygon(ctx,[x-4,y,x,y,x-f+skew,y+h,x-f-5+skew,y+h+1],dark);
+      polygon(ctx,[x+3,y,x+8,y+1,x+f+5+skew,y+h-2,x+f+skew,y+h],dark);
+      stroke(ctx,[x-3,y+2,x-f-2+skew,y+h],wood,1.25);
+      stroke(ctx,[x+5,y+2,x+f+2+skew,y+h-2],wood,1.4);
+      stroke(ctx,[x-f*.59,y+9,x+f*.77+skew,y+h-4],dark,3);
+      stroke(ctx,[x+f*.55,y+9,x-f*.7+skew,y+h-4],dark,2);
+      const footing = x+skew;
+      const bank = y+h-2;
+      polygon(ctx,[footing-f-7,bank+3,footing-f+1,bank,footing-2,bank+1,footing+f-3,bank-1,footing+f+6,bank+1,footing+f+3,bank+3,footing,bank+4],powder);
+    }
+    for (const [left,right] of [[2331,2684],[2755,2962]]) {
+      const rail = [];
+      for (let x=left; x<right; x+=9) rail.push(x,deck(x));
+      stroke(ctx,rail,dark,8);
+      stroke(ctx,rail,wood,3.1);
+      for (let x=left+2; x<right; x+=8) {
+        const y = deck(x);
+        stroke(ctx,[x-3,y+4,x+1,y-5],x%3 ? rim : wood,1.4);
+      }
+      stroke(ctx,rail.map((v,i) => i%2 ? v-3 : v),iron,1.9);
+      stroke(ctx,rail.map((v,i) => i%2 ? v-4 : v),powder,.72);
+    }
+    const end = deck(2684);
+    polygon(ctx,[2679,end-3,2696,end-2,2708,end+6,2717,end+9,2711,end+13,2690,end+6,2675,end+4],wood);
+    stroke(ctx,[2679,end-4,2694,end-4,2699,end-1,2707,end+2],iron,2.1);
+    stroke(ctx,[2758,deck(2758)-4,2742,deck(2758)-1,2739,deck(2758)+4,2729,deck(2758)+8],iron,1.8);
+
+    for (const [x,h,lean] of [[2418,37,-3],[2594,52,1],[2826,48,-11],[2949,29,6]]) {
+      const y = deck(x)+12;
+      const tip = x+lean;
+      polygon(ctx,[x-2,y,x+3,y,tip+2,y-h,tip-1,y-h],dark);
+      stroke(ctx,[tip-7,y-h+6,tip+8,y-h+5],wood,2.2);
+      stroke(ctx,[tip-6,y-h+6,tip-6,y-h+3],powder,1.5);
+      stroke(ctx,[tip+7,y-h+5,tip+7,y-h+2],powder,1.5);
+    }
+    ctx.beginPath();
+    ctx.moveTo(2410,472);
+    ctx.quadraticCurveTo(2496,484,2589,449);
+    ctx.quadraticCurveTo(2632,465,2665,459);
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = .88;
+    ctx.stroke();
+  }
+
+  function shelfPrint(ctx, l) {
+    const granite = tone(0x536d79,0x78919a,l);
+    const dark = tone(0x3d5970,0x63848f,l);
+    const skim = tone(0x768e9c,0x9cb8bf,l);
+    const snow = tone(0xa1b1b7,0xc8d8d4,l);
+    const powder = tone(0xc2ccc5,0xe3e6d7,l);
+    etchedRock(ctx,slideWall,2204,1021,215,2950,l);
+    polygon(ctx,[2270,471,2351,450,2394,426,2423,401,2460,406,2507,381,2535,343,2581,350,2618,323,2664,329,2718,286,2747,293,2788,249,2829,257,2867,215,2907,247,2934,232,2992,261,3025,310,3053,322,3089,374,3137,408,3180,455,3134,432,3088,405,3061,364,3026,347,3007,323,2986,296,2956,282,2943,255,2933,252,2911,264,2876,242,2853,254,2833,276,2799,271,2783,295,2759,315,2723,308,2701,336,2664,355,2626,343,2604,359,2572,369,2547,362,2511,405,2464,429,2426,420,2404,448,2358,467,2320,469],skim);
+    polygon(ctx,[2601,355,2620,329,2662,331,2718,286,2747,293,2788,249,2829,257,2867,215,2907,247,2934,232,2964,250,2939,247,2914,265,2871,234,2856,248,2835,273,2798,265,2783,287,2751,307,2723,298,2692,328,2665,344,2631,335],snow);
+    polygon(ctx,[2892,256,2910,268,2930,258,2944,288,2977,296,2993,332,3026,353,3034,375,3074,406,3064,422,3022,396,3003,390,2986,364,2950,346,2946,319,2921,308,2910,286],granite);
+    polygon(ctx,[2560,414,2590,381,2610,383,2634,363,2678,362,2654,377,2640,403,2616,410,2593,434,2559,443,2532,466,2475,471,2520,444,2542,442],dark);
+    polygon(ctx,[2410,526,2484,502,2522,490,2579,479,2627,438,2676,414,2704,383,2734,373,2757,341,2790,324,2806,296,2838,275,2864,242,2886,249,2909,251,2920,288,2934,298,2902,332,2910,363,2865,401,2852,423,2818,432,2780,461,2748,465,2749,493,2704,500,2663,527,2623,532,2594,548,2427,551,2362,541],dark);
+    polygon(ctx,release,snow);
+    polygon(ctx,[2416,529,2481,511,2538,501,2575,486,2609,474,2641,449,2692,426,2718,393,2747,382,2778,342,2806,332,2824,303,2857,280,2857,297,2836,324,2829,340,2792,361,2771,392,2737,412,2725,439,2688,448,2660,472,2624,481,2599,503,2548,509,2503,527,2481,524,2438,537],powder);
+    polygon(ctx,[2489,538,2540,525,2560,527,2624,508,2638,491,2675,483,2698,467,2736,455,2765,432,2798,424,2807,405,2840,395,2856,369,2878,355,2863,381,2860,396,2834,415,2824,433,2794,447,2773,452,2745,467,2740,481,2694,490,2661,515,2624,519,2576,539,2543,537],skim);
+    stroke(ctx,[2797,329,2810,302,2847,278,2867,247,2889,253,2876,279,2905,282,2918,299],powder,2.6);
+    stroke(ctx,[2800,322,2810,298,2844,275,2867,243,2892,249,2880,275,2907,279,2922,296],dark,1.7);
+    ctx.save();
+    trace(ctx,release);
+    ctx.clip();
+    for (let i=0; i<124; i++) {
+      const id = 714+i*78;
+      const t = random(id);
+      const x = 2872-t*t*400+(random(id+3)-.5)*(86+t*253);
+      const y = 248+t*317+(random(id+4)-.5)*36;
+      const run = 4+random(id+64)*(16+t*24);
+      ctx.globalAlpha = .17+random(id+4)*.29;
+      stroke(ctx,[x,y,x-run*.38,y+run*.31,x-run*.56,y+run*.44,x-run,y+run*.64],i%5===0 ? dark : powder,.6+random(id+11)*1.41);
+    }
+    ctx.restore();
+    for (const [x,y,h] of [[2248,501,29],[2286,491,43],[2311,490,29],[2361,488,26],[2382,483,28],[2432,474,31],[2448,478,22],[2499,466,27],[2530,445,21],[2561,444,30],[2594,421,28],[2628,436,30],[2943,425,33],[2966,427,52],[2981,444,34],[3020,444,50],[3035,460,39],[3054,455,52],[3095,464,48],[3129,483,39],[3147,478,49],[3168,502,35]]) {
+      pine(ctx,x,y,h,x,dark,skim);
+    }
+    railwayPrint(ctx,l);
+    for (let i=0; i<39; i++) {
+      const id = 77+i*79;
+      const x = 2455+random(id)*460;
+      const y = 513+random(id+91)*32;
+      const w = 3+random(id+8)*20;
+      const h = 2+random(id+43)*12;
+      polygon(ctx,[x-w,y,x-w*.38,y-h*.6,x+w*.22,y-h,x+w*.57,y-h*.61,x+w,y-1,x+w*.4,y+2],i%3 ? skim : granite);
+      polygon(ctx,[x-w,y,x-w*.38,y-h*.6,x+w*.22,y-h,x+w*.57,y-h*.61,x+w*.34,y-h*.57,x-w*.32,y-h*.46],snow);
+    }
+  }
+
+  const landmarkPrints = new Map();
+
+  function placePrint(ctx, paint, origin, width, offset, l, alpha) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    const printLight = Math.round(l*24)/24;
+    if (typeof document === "undefined") {
+      ctx.translate(offset,0);
+      paint(ctx,printLight);
+    } else {
+      let print = landmarkPrints.get(paint);
+      if (!print) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = 568;
+        print = { canvas, light: -1 };
+        landmarkPrints.set(paint,print);
+      }
+      if (print.light !== printLight) {
+        const brush = print.canvas.getContext("2d");
+        brush.clearRect(0,0,width,568);
+        brush.save();
+        brush.translate(-origin,0);
+        paint(brush,printLight);
+        brush.restore();
+        print.light = printLight;
+      }
+      ctx.drawImage(print.canvas,offset+origin,0);
+    }
+    ctx.restore();
+  }
+
+  function smoothstep(t) {
+    const p = Math.max(0,Math.min(1,t));
+    return p*p*(3-2*p);
+  }
+
+  function whitebarks(ctx, view) {
+    const { camera,light:l } = view;
+    if (camera > 396) return;
+    const shade = tone(0x344f58,0x67848a,l);
+    const bark = tone(0x759498,0xc4c9b7,l);
+    const snow = tone(0x9cacaa,0xd7dbcc,l);
+    ctx.save();
+    ctx.globalAlpha *= 1-smoothstep((camera-207)/189);
+    ctx.translate(-camera*.9-10,0);
+    const trees = [[-89,490,57],[-52,481,65],[35,483,59],[55,480,97],[98,485,76],[117,493,83],[154,498,62],[168,494,91],[237,491,104],[264,502,63],[299,486,47],[346,489,71],[374,476,44],[409,478,49],[436,482,76]];
+    for (const [x,y,h] of trees) {
+      const lean = (random(x+81)-.5)*h*.25;
+      const tip = x+lean;
+      const w = h*.029;
+      polygon(ctx,[x-w,y,x+w,y,x+lean*.68+w*.55,y-h*.53,tip+w*.2,y-h,tip-w*.4,y-h*.96,x+lean*.73-w*.59,y-h*.52],bark);
+      stroke(ctx,[x+w*.86,y,x+lean*.69+w*.53,y-h*.54,tip+w*.25,y-h*.95],shade,.7);
+      for (let i=0;i<6;i++) {
+        const id = x+i*79;
+        const t = .27+i*.093;
+        const bx = x+lean*t;
+        const by = y-h*t;
+        const branch = h*(.1+random(id)*.16)*(i%2 ? -1 : 1);
+        stroke(ctx,[bx,by,bx+branch*.47,by-h*.089,bx+branch*.69,by-h*.104,bx+branch,by-h*.205],shade,.6+h*.011*(1-t));
+        stroke(ctx,[bx+branch*.45,by-h*.088,bx+branch*.53,by-h*.148,bx+branch*.44,by-h*.201],shade,.55);
+        stroke(ctx,[bx-w*.62,by-5,bx+w*.57,by-6.5],i%2 ? shade : snow,.86);
+      }
+    }
+    ctx.restore();
+  }
+
+  function landmarks(ctx, view) {
+    const { camera, light } = view;
+    placePrint(ctx,gullyPrint,-180,1360,-camera+(camera-105)*.14,light,1-smoothstep((camera-317)/315));
+    placePrint(ctx,shelfPrint,2194,1040,-camera+(camera-1825)*.15,light,smoothstep((camera-1240)/440));
+    whitebarks(ctx,view);
+  }
+
   function ledge(ctx, view) {
     const l = view.light;
     const left = Math.floor(view.camera / 8) * 8 - 80;
@@ -466,6 +749,7 @@
     window.EmberEffects?.sky?.(ctx,view);
     ridges(ctx,view);
     valley(ctx,view);
+    landmarks(ctx,view);
     ledge(ctx,view);
     trailTrees(ctx,view);
   }

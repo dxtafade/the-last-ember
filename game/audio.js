@@ -130,6 +130,13 @@
       case "repair":
         note(330, 327, 0.30, 0.12, 0, "triangle");
         note(494, 492, 0.36, 0.072, 0.11);
+        if (event.details?.stage === 3) {
+          burst(1560, 420, 0.45, 0.10);
+          note(659, 659, 0.72, 0.086, 0.27, "sine");
+        }
+        break;
+      case "weather":
+        burst(490, 282, 0.89, 0.21);
         break;
       case "danger":
         note(154, 198, 0.52, 0.15, 0, "triangle");
@@ -144,9 +151,11 @@
         note(88, 44, 0.20, 0.10);
         break;
       case "win":
-        note(261.6, 261.6, 0.95, 0.09, 0, "triangle");
-        note(392, 392, 0.95, 0.085, 0.14, "triangle");
-        note(523.2, 523.2, 1.08, 0.075, 0.29);
+        note(48, 67, 2.1, 0.14, 0.10, "triangle");
+        note(68, 44, 2.6, 0.12, 1.78, "triangle");
+        note(261.6, 261.6, 0.95, 0.09, 1.33, "triangle");
+        note(392, 392, 0.95, 0.085, 1.47, "triangle");
+        note(523.2, 523.2, 1.08, 0.075, 1.62);
         break;
       case "loss":
         note(140, 69, 0.85, 0.14, 0, "triangle");

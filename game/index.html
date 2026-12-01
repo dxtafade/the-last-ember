@@ -11,6 +11,7 @@
   <script defer src="actors.js"></script>
   <script defer src="feedback.js"></script>
   <script defer src="effects.js"></script>
+  <script defer src="cinema.js"></script>
   <script defer src="interface.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="main.js"></script>
@@ -141,6 +142,8 @@
         </button>
       </section>
 
+      <p class="weather-warning" id="weather-warning" hidden></p>
+
       <aside class="objective" id="objective-area" aria-label="Current objective" hidden>
         <svg aria-hidden="true"><use href="#icon-location"></use></svg>
         <div><span id="location">Base Camp</span><span id="objective">Survive five nights.</span></div>
@@ -268,6 +271,7 @@
           <div><dt><kbd>F</kbd> Flare</dt><dd>Burn one wood to drive off wolves. A lit campfire also keeps them at bay.</dd></div>
           <div><dt><kbd>R</kbd> Ice axe</dt><dd>Drive a wolf back at close range. Time your swing before the lunge hits.</dd></div>
           <div><dt><kbd>B</kbd> Camp kit</dt><dd>Build a windbreak, insulate your coat or rest beside a lit fire.</dd></div>
+          <div><dt>Blizzard</dt><dd>Whiteouts slow travel, drain warmth and burn fuel faster. The windbreak and coat lining help.</dd></div>
         </dl>
       </section>
 

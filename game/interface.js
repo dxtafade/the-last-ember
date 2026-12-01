@@ -4,9 +4,9 @@
   const phaseNames = { day: "Daylight", dusk: "Dusk", night: "Nightfall", dawn: "Dawn" };
   const recipeNames = ["shelter", "wrap", "rest"];
   const materialNames = ["wood", "stone", "food", "scrap"];
-  const warningTypes = new Set(["warning", "danger", "hurt", "loss"]);
+  const warningTypes = new Set(["warning", "danger", "hurt", "loss", "weather"]);
   const warmTypes = new Set(["fire", "build", "repair", "ward", "win", "axe"]);
-  const shownTypes = new Set(["gather", "fire", "build", "repair", "ward", "danger", "hurt", "phase", "eat", "message", "rest", "arrive", "axe"]);
+  const shownTypes = new Set(["gather", "fire", "build", "repair", "ward", "danger", "hurt", "phase", "eat", "message", "rest", "arrive", "axe", "weather"]);
   const volumeKey = "last-ember-volume";
 
   function text(node, value) {
@@ -55,6 +55,7 @@
       location: find("#location"),
       dayCount: find("#day-count"),
       phase: find("#clock-phase"),
+      weather: find("#weather-warning"),
       needle: find("#clock-needle"),
       progress: find("#day-track"),
       route: find("#route-profile"),
@@ -238,17 +239,22 @@
       elements.toast.hidden = current.mode !== "playing" || current.time >= toastUntil;
     }
 
-    function update(current) {
+    function update(current, rescueReady = false) {
       state = current;
       stage.dataset.mode = current.mode;
       const playing = current.mode === "playing";
       const ready = current.mode === "ready";
       elements.brief.hidden = !ready;
-      elements.objectiveArea.hidden = !playing;
+      const rescue = current.mode === "won" && !rescueReady;
+      elements.objectiveArea.hidden = !playing && !rescue;
+      const storm = playing && current.blizzard > .20;
+      elements.weather.hidden = !storm;
+      text(elements.weather, current.windSheltered ? "Blizzard · sheltered" : "Blizzard · heat and fuel falling faster");
+      stage.dataset.blizzard = storm ? (current.windSheltered ? "sheltered" : "exposed") : "";
       elements.kit.disabled = !playing;
       elements.touch.hidden = !playing;
       text(elements.location, current.location || "Base Camp");
-      text(elements.objective, current.objective || "Survive five nights.");
+      text(elements.objective, rescue ? "Searchlight inbound · rescue has your signal" : current.objective || "Survive five nights.");
       text(elements.dayCount, `Day ${Math.min(current.day ?? 1, 5)} of 5`);
       text(elements.phase, phaseNames[current.phase] || phaseNames.day);
       elements.phase.dataset.phase = current.phase;
@@ -322,16 +328,14 @@
       updateToast(current);
       if (lastMode !== current.mode) {
         lastMode = current.mode;
-        if (current.mode === "won" || current.mode === "lost") {
-          const won = current.mode === "won";
-          const title = won ? "Signal received" : "The ember went out";
-          text(elements.outcomeTitle, title);
-          text(elements.outcomeReason, current.reason || (won ? "The beacon lit just as the fifth night broke." : "The pass claimed this expedition."));
-          text(elements.restart.querySelector("span"), won ? "Play again" : "Try again");
-          setMenu("outcome");
-        } else {
-          setMenu("");
-        }
+        if (current.mode !== "won" && current.mode !== "lost") setMenu("");
+      }
+      if (openMenu !== "outcome" && (current.mode === "lost" || current.mode === "won" && rescueReady)) {
+        const won = current.mode === "won";
+        text(elements.outcomeTitle, won ? "Rescue found you" : "The ember went out");
+        text(elements.outcomeReason, current.reason);
+        text(elements.restart.querySelector("span"), won ? "Play again" : "Try again");
+        setMenu("outcome");
       }
     }
 

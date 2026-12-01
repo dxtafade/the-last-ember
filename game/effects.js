@@ -86,6 +86,10 @@ window.EmberEffects = (() => {
       const alpha = Math.sin(view.light * Math.PI);
       cloud(ctx, 218 - view.camera * .08, 284, 700, 180, .54 * alpha, true);
     }
+    if (view.state.mode === 'won') {
+      cloud(ctx, 866, 197, 505, 120, .36, true);
+      cloud(ctx, 338, 149, 375, 47, .19, true);
+    }
     aurora(ctx, view);
     cloud(ctx, 302 + Math.sin(t * .045) * 74, 193, 450, 34, .28 * view.light + .07, false);
     cloud(ctx, 1020 - Math.sin(t * .035) * 96, 247, 340, 39, .24 * view.light + .08, false);
@@ -153,25 +157,25 @@ window.EmberEffects = (() => {
   }
 
   function snow(ctx, view) {
-    const storm = view.state.storm;
+    const { storm, blizzard } = view.state;
     const t = view.reducedMotion ? 0 : view.time;
     for (let depth = 0; depth < 3; depth++) {
-      const density = Math.round((depth === 2 ? 29 : 61) + storm * 30);
+      const density = Math.round((depth === 2 ? 29 : 61) + storm * 30 + blizzard * (depth === 0 ? 74 : 26));
       ctx.beginPath();
       for (let i = 0; i < density; i++) {
-        const seed = i + depth * 147;
+        const seed = i + depth * 247;
         const grit = random(seed + 753);
-        const x = wrap(random(seed + 5) * (WIDTH + 24) +
-          t * (9 + storm * 83) * (1 + depth * .46) * (.7 + grit * .5) -
-          view.camera * (.08 + depth * .15), WIDTH + 24) - 12;
-        const y = wrap(random(seed + 94) * (HEIGHT + 20) + t * (13 + depth * 17) * (.72 + grit * .56), HEIGHT + 20) - 10;
-        const len = (1 + grit * 2.2 + storm * 5) * (.46 + depth * .41);
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - len * (.6 + storm), y - len * .62);
+        const gust = 1 + blizzard * .20 * Math.sin(t*.77 + depth);
+        const x = wrap(random(seed+5)*(WIDTH+64) + view.windTravel*(1+depth*.46)*(.7+grit*.5)
+          + Math.sin(t*.83 + seed)*blizzard*8 - view.camera*(.08+depth*.15), WIDTH+64) - 32;
+        const y = wrap(random(seed+94)*(HEIGHT+20) + t*(13+depth*17)*(.72+grit*.56), HEIGHT+20)-10;
+        const length = (1+grit*2.2+storm*4+blizzard*17)*(.46+depth*.41);
+        ctx.moveTo(x,y);
+        ctx.lineTo(x-length*(.6+storm+blizzard)*gust,y-length*.50);
       }
-      ctx.strokeStyle = 'rgba(227,240,236,' + (.21 + depth * .09 + storm * .13) + ')';
-      ctx.lineWidth = .54 + depth * .53;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle='rgba(223,240,241,'+(.19+depth*.09+storm*.15+blizzard*.16)+')';
+      ctx.lineWidth=.54+depth*.53;
+      ctx.lineCap='round';
       ctx.stroke();
     }
   }
@@ -181,16 +185,36 @@ window.EmberEffects = (() => {
     const t = view.reducedMotion ? 0.5 : view.time;
     const night = 1 - view.light;
     ctx.save();
+    const whiteout = state.blizzard * (state.mode === 'won' ? Math.max(0,1-view.rescueTime/4) : 1);
+    const dusk = ctx.createLinearGradient(0,32,0,615);
+    dusk.addColorStop(0,'rgba(9,21,48,' + night*.26 + ')');
+    dusk.addColorStop(.56,'rgba(9,22,49,' + night*.43 + ')');
+    dusk.addColorStop(1,'rgba(11,29,47,' + night*.20 + ')');
+    ctx.fillStyle=dusk;
+    ctx.fillRect(0,0,WIDTH,HEIGHT);
+    if(whiteout>.01){
+      const haze=ctx.createLinearGradient(0,76,0,542);
+      haze.addColorStop(0,'rgba(191,217,223,'+whiteout*.23+')');
+      haze.addColorStop(.48,'rgba(196,225,231,'+whiteout*.48+')');
+      haze.addColorStop(1,'rgba(167,203,213,'+whiteout*.13+')');
+      ctx.fillStyle=haze;
+      ctx.fillRect(0,0,WIDTH,HEIGHT);
+      for(let bank=0;bank<5;bank++){
+        const drift=wrap((bank*337+t*(34+bank*4)),WIDTH+660)-290;
+        cloud(ctx,drift,301+bank*52,465,26+bank*9,whiteout*.32,false);
+      }
+    }
     const rim = ctx.createRadialGradient(646, 376, 268, 645, 376, 785);
     rim.addColorStop(0, 'rgba(11,30,44,0)');
-    rim.addColorStop(1, 'rgba(5,20,37,' + (.28 + night * .23) + ')');
+    rim.addColorStop(1, 'rgba(5,20,37,' + (.30 + night * .33) + ')');
     ctx.fillStyle = rim;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     const fire = state.entities.find(item => item.kind === 'fire');
     const x = fire.x - camera, y = EmberLand.ground(fire.x) - 17;
     if (state.fuel > 0 && x > -255 && x < WIDTH + 255) {
-      const size = (129 + state.fuel * .39 + Math.sin(t * 6) * 6) * (.68 + night * .32);
+      const size = (155 + state.fuel * .43 + Math.sin(t * 6) * 7) * (.68 + night * .32);
+      cloud(ctx, x+8, y+20, size*1.24, 12, night*.32, true);
       glow(ctx, x, y, size, 'rgba(255,183,84,' + (.27 + night * .41) + ')',
         'rgba(233,124,50,' + (.10 + night * .21) + ')');
       coals(ctx, x, y, t, .95, state.storm, false);
@@ -206,6 +230,7 @@ window.EmberEffects = (() => {
     if (state.ward > 0) {
       const tx = px + player.dir * 24, ty = py - 76;
       glow(ctx, tx, ty, 106 + Math.sin(t * 17) * 7, 'rgba(255,210,122,.70)', 'rgba(255,127,57,.31)');
+      cloud(ctx, px+player.dir*17, py+3, 111, 9, night*.28, true);
       coals(ctx, tx, ty + 4, t * 1.23, .84, state.storm, true);
     }
     if (state.repair === 3) {

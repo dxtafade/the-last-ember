@@ -654,3 +654,27 @@ kbd {
   }
   .controls kbd, .field-button kbd, .context-action kbd, .move-hint { display: none; }
 }
+
+.weather-warning {
+  position: absolute;
+  right: 2.07cqw;
+  top: 13.02cqw;
+  width: 17.5cqw;
+  margin: 0;
+  padding: .48cqw .66cqw;
+  border-left: 2px solid #dbaa77;
+  background: #182931f2;
+  color: #ffe1ad;
+  font-size: .86cqw;
+  line-height: 1.26;
+}
+#stage[data-blizzard="sheltered"] .weather-warning { border-color: #a3bbc1; color: #d3e5e4; }
+#stage[data-blizzard="exposed"] .gauge.warmth .gauge-label span:nth-child(2) { color: #ffd7a5; }
+#stage[data-mode="won"] .menu-layer[data-menu="outcome"] { background: #10233342; }
+#stage[data-mode="won"] .outcome-panel {
+  position: absolute;
+  width: 27cqw;
+  right: 2.1cqw;
+  bottom: 10cqw;
+  background: linear-gradient(150deg,#30434a,#172730 82%);
+}

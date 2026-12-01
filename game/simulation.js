@@ -19,6 +19,7 @@
     { label: 'Wire the battery', cost: { scrap: 2, wood: 1 }, message: 'The battery holds a charge. The dish needs alignment.' },
     { label: 'Align the dish', cost: { scrap: 2, stone: 2 }, message: 'Mayday transmitted. Rescue is due at the fifth dawn.' },
   ];
+  const BLIZZARD_FRONTS = { 3: [6, 57], 5: [27, 66] };
   const WIND = [0.12, 0.3, 0.58, 0.42, 0.84];
   const SUPPLY_NAMES = { wood: 'wood', stone: 'stone', food: 'food', scrap: 'scrap' };
 
@@ -102,6 +103,8 @@
         ward: 0,
         axeCooldown: 0,
         storm: WIND[0],
+        blizzard: 0,
+        windSheltered: false,
         reason: '',
       });
       destination = null;
@@ -173,6 +176,10 @@
       return action('Rest by the fire', {}, Math.abs(state.player.x - FIRE_X) > 116 ? 'Return to the campfire.' : state.fuel < wolfFireThreshold() + 4 ? 'Build up the fire first.' : '');
     }
 
+    function shelteredAt(x) {
+      return state.shelter && Math.abs(x - FIRE_X) <= 137;
+    }
+
     function updateInterface() {
       const px = state.player.x;
       const nearCamp = Math.abs(px - FIRE_X) <= 150;
@@ -188,6 +195,7 @@
 
       state.nearest = nearest;
       state.location = REGIONS.find(([end]) => px < end)[1];
+      state.windSheltered = shelteredAt(px);
       if (!discovered.has(state.location)) {
         discovered.add(state.location);
         emit('arrive', state.location);
@@ -238,7 +246,7 @@
       pay(repair.cost);
       state.repair += 1;
       const message = state.repair === 3 && state.nightsSurvived === 5 ? 'Mayday transmitted. Rescue has your position.' : repair.message;
-      emit('repair', message, entity('beacon').x);
+      emit('repair', message, entity('beacon').x, { stage: state.repair });
       if (state.repair === 3 && state.nightsSurvived === 5) win();
     }
 
@@ -355,7 +363,8 @@
         state.resting = false;
       }
 
-      const speed = STRIDE * (player.warmth < 14 ? 0.85 : 1) * (player.hunger < 10 ? 0.86 : 1);
+      const windResistance = shelteredAt(player.x) ? 1 : 1 - state.blizzard * 0.20;
+      const speed = STRIDE * windResistance * (player.warmth < 14 ? 0.85 : 1) * (player.hunger < 10 ? 0.86 : 1);
       let dx = direction * speed * dt;
       if (destination) dx = clamp(destination.x - player.x, -speed * dt, speed * dt);
       const xBefore = player.x;
@@ -421,7 +430,14 @@
       if (state.phase === 'dusk') state.light = 1 - 0.94 * progress;
       if (state.phase === 'night') state.light = 0.06;
       if (state.phase === 'dawn') state.light = 0.06 + 0.94 * progress;
-      state.storm = clamp(WIND[state.day - 1] + 0.085 * Math.sin(state.time * 0.38) + (1 - state.light) * 0.12, 0, 1);
+      const front = BLIZZARD_FRONTS[state.day];
+      const priorBlizzard = state.blizzard;
+      const envelope = front ? clamp(Math.min(local-front[0], front[1]-local) / 8, 0, 1) : 0;
+      state.blizzard = envelope * (.87 + .13 * Math.cos(state.time * .52));
+      state.storm = clamp(WIND[state.day - 1] + 0.085 * Math.sin(state.time * 0.38) + (1 - state.light) * 0.12 + state.blizzard * .3, 0, 1);
+      if (priorBlizzard <= .20 && state.blizzard > .20) {
+        emit('weather', 'Blizzard coming in. Seek the windbreak or keep moving toward camp.');
+      }
 
       if (state.phase !== before) {
         if (state.phase === 'dusk') emit('phase', 'Dusk. The wind is picking up.');
@@ -520,12 +536,12 @@
       const p = state.player;
       const gap = Math.abs(p.x - FIRE_X);
       const darkness = 1 - state.light;
-      const protectedAtCamp = state.shelter && gap <= 137;
+      const protectedAtCamp = shelteredAt(p.x);
       const fireReach = state.shelter ? 148 : 126;
       const fireHeat = state.fuel > 0 && gap <= fireReach ? 5.55 * (0.42 + 0.58 * (1 - gap / fireReach)) * Math.min(1, state.fuel / 13) : 0;
-      const exposure = (0.39 + state.storm * 0.52 + darkness * 1.8) * (state.wrap ? 0.64 : 1) * (protectedAtCamp ? 0.42 : 1);
+      const exposure = (0.39 + state.storm * 0.52 + darkness * 1.8 + state.blizzard * 1.45) * (state.wrap ? 0.64 : 1) * (protectedAtCamp ? 0.42 : 1);
       const flareHeat = state.ward > 0 ? 0.8 : 0;
-      state.fuel = Math.max(0, state.fuel - dt * (0.41 + state.storm * 0.19 + darkness * 0.15) * (state.shelter ? 0.66 : 1));
+      state.fuel = Math.max(0, state.fuel - dt * (0.41 + state.storm * 0.19 + darkness * 0.15 + state.blizzard * 0.24) * (state.shelter ? 0.66 : 1));
       p.warmth = clamp(p.warmth + dt * (fireHeat + flareHeat - exposure), 0, 100);
       p.hunger = Math.max(0, p.hunger - dt * (0.52 + 0.13 * Number(p.moving) + 0.08 * darkness + (p.warmth < 26 ? 0.12 : 0)));
 

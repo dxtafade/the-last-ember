@@ -25,14 +25,16 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory game
 | H or ? | Open the field guide |
 | Left click | Walk to a spot, approach and interact with supplies, or use on-screen controls |
 
-The camp kit shows how many materials you carry and how many each upgrade requires. The camera moves closer during crafting, gathering, and wolf encounters. Chrome's reduced-motion preference disables the zoom and action particles.
+The camp kit shows how many materials you carry and how many each upgrade requires. Blizzards on days three and five slow exposed travel, drain warmth, and burn through fuel faster. The windbreak shields the camp and the coat lining slows heat loss on the trail. Repair the three stages of the beacon and survive five nights to see the rescue flight.
+
+The camera moves closer during crafting, gathering, and wolf encounters. Chrome’s reduced-motion preference disables contextual zoom and action particles and takes you straight to the rescue result.
 
 ## Gameplay captures
 
 - [Raising the windbreak with the camp kit open](screenshots/01-last-light-camp.jpg)
-- [Daylight salvage at the broken sled](screenshots/02-broken-sled.jpg)
+- [Recovering supplies during the Avalanche Shelf whiteout](screenshots/02-avalanche-whiteout.jpg)
 - [A flare stops a wolf lunge at night](screenshots/03-wolf-at-the-tree-line.jpg)
-- [The repaired beacon on Relay Ridge](screenshots/04-relay-ridge.jpg)
+- [The dawn rescue flight over Relay Ridge](screenshots/04-rescue-at-dawn.jpg)
 
 ## Build the local competition package
 
