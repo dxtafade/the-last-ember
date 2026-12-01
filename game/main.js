@@ -4,6 +4,8 @@
   const sim=EmberSim.create();
   const keys=new Set();
   let touchMove='', camera=sim.state.player.x-622, previous=0, visualTime=0, lastState='ready';
+  const pivot = { x: 640, y: 696 };
+  let zoom = 1, feedbackTime = 0, hovered = null, hoverPoint = null;
   let accumulator=0, projectedClick=null, lastUi=0;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ui=EmberUI.mount(stage,dispatch);
@@ -14,7 +16,7 @@
     }
     window.EmberAudio?.unlock();
     sim.act(action);
-    if(action==='restart'){camera=sim.state.player.x-622;projectedClick=null;keys.clear();}
+    if(action==='restart'){camera=sim.state.player.x-622;zoom=1;projectedClick=null;keys.clear();}
     ui.update(sim.state);
   }
   const bind={KeyE:'interact',KeyQ:'eat',KeyF:'ward',KeyR:'axe',Space:'ward',KeyB:'craft',Escape:'pause',KeyH:'help',Slash:'help',Enter:'start'};
@@ -37,30 +39,32 @@
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{keys.clear();touchMove='';});
   document.addEventListener('visibilitychange',()=>{keys.clear();touchMove='';previous=0;accumulator=0;if(document.hidden && sim.state.mode==='playing'&&!ui.paused)ui.command('pause');});
-  function worldPoint(e){
-    const b=canvas.getBoundingClientRect();
-    return {x:(e.clientX-b.left)/b.width*1280+camera,y:(e.clientY-b.top)/b.height*720};
+  function screenPoint(e) {
+    const bounds = canvas.getBoundingClientRect();
+    return { x: (e.clientX-bounds.left)/bounds.width*1280, y: (e.clientY-bounds.top)/bounds.height*720 };
+  }
+  function worldPoint(point) {
+    return { x: (point.x-pivot.x)/zoom+pivot.x+camera, y: (point.y-pivot.y)/zoom+pivot.y };
   }
   function pick(x,y) {
     const sizes={hut:[106,135],shelter:[52,55],fire:[30,50],beacon:[56,199]};
     return sim.state.entities.filter(o=>{
       if(o.active===false)return false;
-      const [w,h]=sizes[o.kind]||[28,35],gy=EmberLand.ground(o.x);
+      const [w,h]=sizes[o.kind]||[35,41],gy=EmberLand.ground(o.x);
       return Math.abs(o.x-x)<=w+8&&y>=gy-h-9&&y<=gy+18;
     }).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
   }
   function pointer(e) {
     if(e.button!==0||ui.paused||sim.state.mode!=='playing')return;
-    const p=worldPoint(e), obj=pick(p.x,p.y);
+    const p=worldPoint(screenPoint(e)), obj=pick(p.x,p.y);
     if(!obj && p.y<EmberLand.ground(p.x)-80)return;
     sim.walkTo(obj?obj.x:p.x,obj?.id);
     projectedClick={x:obj?obj.x:p.x,t:visualTime};
     canvas.focus({preventScroll:true});
   }
   canvas.addEventListener('pointerdown',pointer);
-  canvas.addEventListener('pointermove',e=>{
-    const p=worldPoint(e);canvas.style.cursor=pick(p.x,p.y)?'pointer':'default';
-  });
+  canvas.addEventListener('pointermove', e => { hoverPoint = screenPoint(e); });
+  canvas.addEventListener('pointerleave', () => { hoverPoint = null; });
   function layer(now) {
     let dt=previous?Math.min(.10,Math.max(0,(now-previous)/1000)):0;
     previous=now;
@@ -69,9 +73,23 @@
       const input={left:keys.has('ArrowLeft')||keys.has('KeyA')||touchMove==='move-left',right:keys.has('ArrowRight')||keys.has('KeyD')||touchMove==='move-right'};
       while(accumulator>=1/60){sim.step(1/60,input);accumulator-=1/60;}
     }
-    const s=sim.state, target=Math.min(1825,Math.max(-100,s.player.x-622));
-    camera+= (target-camera)*(1-Math.exp(-dt*5));
-    const v={camera,time:visualTime,light:s.light,state:s,reducedMotion};
+    if (!ui.paused || ui.menu === 'craft') feedbackTime += dt;
+    const s = sim.state;
+    const action = EmberFeedback.update(s, feedbackTime);
+    const active = s.mode === 'playing';
+    const crafting = active && ui.menu === 'craft';
+    const confrontation = active && s.wolves.some(wolf => Math.abs(wolf.x-s.player.x) < 185);
+    const targetZoom = reducedMotion || !active ? 1 : crafting ? 1.41 : confrontation ? 1.43 : action ? 1.33 : 1.20;
+    zoom += (targetZoom-zoom)*(1-Math.exp(-dt*4.2));
+    const target = Math.min(1825,Math.max(-100,s.player.x-(crafting?530:622)));
+    camera += (target-camera)*(1-Math.exp(-dt*5));
+    if (hoverPoint && active && !ui.paused) {
+      const p = worldPoint(hoverPoint);
+      hovered = pick(p.x,p.y);
+    } else hovered = null;
+    canvas.style.cursor = hovered ? 'pointer' : 'default';
+    const v = { camera, time:visualTime, feedbackTime, light:s.light, state:s, reducedMotion, hovered, action };
+    ctx.setTransform(zoom,0,0,zoom,pivot.x*(1-zoom),pivot.y*(1-zoom));
     EmberLand.background(ctx,v);
     EmberEffects.before?.(ctx,v);
     EmberActors.draw(ctx,v);
@@ -85,6 +103,8 @@
         ctx.beginPath();ctx.ellipse(px,py,6+age*10,2+age*3,0,0,Math.PI*2);ctx.stroke();
       } else projectedClick=null;
     }
+    EmberFeedback.draw(ctx,v);
+    ctx.resetTransform();
     if(now-lastUi>65 || s.mode!==lastState){ui.update(s);window.EmberAudio?.update(s,ui.paused);lastUi=now;lastState=s.mode;}
     requestAnimationFrame(layer);
   }

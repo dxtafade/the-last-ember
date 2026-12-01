@@ -93,8 +93,9 @@
     const recipes = Object.fromEntries(recipeNames.map(action => {
       const row = find(`[data-recipe="${action}"]`);
       return [action, {
+        row,
         button: row.querySelector("button"),
-        name: row.querySelector(".recipe-name"),
+        materials: [...row.querySelectorAll("[data-material]")],
         cost: row.querySelector(".recipe-cost"),
         hint: row.querySelector(".recipe-hint")
       }];
@@ -109,6 +110,9 @@
     const relayX = routeX(2320), relayY = routeY(2320);
     find("#route-camp").setAttribute("d", `M${campX} ${campY}l4 -6 4 6z`);
     elements.routeRelay.setAttribute("d", `M${relayX} ${relayY - 1}v-7m-3 0h6m-4 2h2`);
+
+    const kitProgress = find("#kit-progress");
+    const kitSteps = [...stage.querySelectorAll(".kit-steps i")];
 
     let lastMode = stage.dataset.mode || "ready";
     let state = { mode: lastMode };
@@ -164,6 +168,10 @@
         if (!state.actions?.[action]?.enabled) return;
         if (action === "rest") setMenu("");
         dispatch(action);
+        if (openMenu === "craft" && recipes[action].button.disabled) {
+          const next = recipeNames.map(name => recipes[name].button).find(button => !button.disabled);
+          (next || panels.craft.querySelector('[data-action="close"]')).focus({ preventScroll:true });
+        }
       } else if (state.mode === "playing" && !openMenu &&
                  (["interact", "eat", "ward", "axe", "shelter", "wrap", "rest", "repair"].includes(action))) {
         dispatch(action);
@@ -222,6 +230,7 @@
         const match = recent.findLast(event => shownTypes.has(event.type) && event.text);
         if (match) {
           text(elements.toast, match.text);
+          elements.toast.dataset.event = match.type;
           elements.toast.dataset.tone = warningTypes.has(match.type) ? "warning" : warmTypes.has(match.type) ? "warm" : "cold";
           toastUntil = current.time + 3.5;
         }
@@ -282,15 +291,32 @@
         button.disabled = !playing || action?.enabled === false;
         button.title = action?.hint || "";
       }
+      const installed = Number(current.shelter) + Number(current.wrap);
+      text(kitProgress, `${installed} of 2 upgrades fitted`);
+      kitSteps.forEach((step,index) => step.classList.toggle('complete', index < installed));
       for (const name of recipeNames) {
         const action = current.actions?.[name];
         const recipe = recipes[name];
         if (!action) continue;
-        text(recipe.name, action.label);
-        text(recipe.hint, action.hint || "");
-        const cost = materialNames.filter(material => action.cost?.[material])
-          .map(material => `${action.cost[material]} ${material}`).join(" + ");
-        text(recipe.cost, cost);
+        const complete = name !== "rest" && current[name];
+        const resourceShort = Object.entries(action.cost).some(([key, count]) => current.inventory[key] < count);
+        recipe.row.dataset.state = complete ? "complete" : action.enabled ? "ready" : resourceShort ? "short" : "unavailable";
+        if(name === "rest") text(recipe.button, current.resting ? "Wake up" : "Rest");
+        else text(recipe.button, name === "shelter" ? (complete ? "Built" : "Build") : (complete ? "Fitted" : "Fit lining"));
+        const showHint = !complete && !action.enabled && (!resourceShort || !action.hint.startsWith("Need "));
+        recipe.hint.hidden = !showHint;
+        text(recipe.hint, showHint ? action.hint : "");
+        for (const chip of recipe.materials) {
+          const material = chip.dataset.material;
+          const owned = current.inventory[material];
+          const price = action.cost[material];
+          chip.hidden = complete;
+          chip.classList.toggle("short", owned < price);
+          const displayName = material[0].toUpperCase() + material.slice(1);
+          text(chip.lastElementChild, `${owned}/${price} ${displayName}`);
+          attribute(chip, "aria-label", `${displayName}: ${owned} in pack, ${price} required`);
+        }
+        recipe.cost.hidden = complete || !recipe.materials.length;
         recipe.button.disabled = !action.enabled;
       }
       updateToast(current);
@@ -309,7 +335,7 @@
       }
     }
 
-    return { update, command, get paused() { return Boolean(openMenu); } };
+    return { update, command, get menu() { return openMenu; }, get paused() { return Boolean(openMenu); } };
   }
 
   window.EmberUI = { mount };

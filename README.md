@@ -25,11 +25,13 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory game
 | H or ? | Open the field guide |
 | Left click | Walk to a spot, approach and interact with supplies, or use on-screen controls |
 
+The camp kit shows how many materials you carry and how many each upgrade requires. The camera moves closer during crafting, gathering, and wolf encounters. Chrome's reduced-motion preference disables the zoom and action particles.
+
 ## Gameplay captures
 
-- [Last Light Camp at dusk](screenshots/01-last-light-camp.jpg)
+- [Raising the windbreak with the camp kit open](screenshots/01-last-light-camp.jpg)
 - [Daylight salvage at the broken sled](screenshots/02-broken-sled.jpg)
-- [A flare drives a wolf back at night](screenshots/03-wolf-at-the-tree-line.jpg)
+- [A flare stops a wolf lunge at night](screenshots/03-wolf-at-the-tree-line.jpg)
 - [The repaired beacon on Relay Ridge](screenshots/04-relay-ridge.jpg)
 
 ## Build the local competition package

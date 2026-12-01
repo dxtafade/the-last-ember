@@ -195,11 +195,17 @@ window.EmberEffects = (() => {
         'rgba(233,124,50,' + (.10 + night * .21) + ')');
       coals(ctx, x, y, t, .95, state.storm, false);
     }
+    for (const wolf of state.wolves) {
+      if (wolf.mode !== 'windup' && wolf.mode !== 'strike') continue;
+      const wx = wolf.x - camera, wy = EmberLand.ground(wolf.x);
+      cloud(ctx, wx, wy - 7, 46, 10, .18 + (wolf.cue || 0) * .20, true);
+      glow(ctx,wx+wolf.dir*32,wy-31,13,'rgba(255,171,101,.50)','rgba(228,126,81,.11)');
+    }
     const player = state.player;
     const px = player.x - camera, py = EmberLand.ground(player.x);
     if (state.ward > 0) {
-      const tx = px + player.dir * 21, ty = py - 64;
-      glow(ctx, tx, ty, 106 + Math.sin(t * 17) * 7, 'rgba(255,207,117,.62)', 'rgba(255,127,57,.27)');
+      const tx = px + player.dir * 24, ty = py - 76;
+      glow(ctx, tx, ty, 106 + Math.sin(t * 17) * 7, 'rgba(255,210,122,.70)', 'rgba(255,127,57,.31)');
       coals(ctx, tx, ty + 4, t * 1.23, .84, state.storm, true);
     }
     if (state.repair === 3) {

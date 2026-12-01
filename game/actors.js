@@ -196,18 +196,22 @@ window.EmberActors = (() => {
     }
     for(let i=0;i<4;i++){const x=(i-1.5)*3.5,h=14+Math.sin(t*6+i)*4;shape(c,'#ffdc83',[x-4,-4,x-2,-h*.8,x+1,-h-3,x+2,-h*.6,x+4,-4]);}c.restore();
   }
-  function hiker(c,t,s) {
+  function hiker(c,t,s,v) {
     const p=s.player, stride=p.moving?Math.sin(t*12):0, breath=Math.sin(t*2)*.45;
-    c.scale(1.18,1.18);
+    c.scale(1.38,1.38);
     c.save();c.scale(p.dir<0?-1:1,1);
     oval(c,'rgba(34,49,56,.28)',-2,0,18,3.4);
-    const body=-Math.abs(stride)*1.7+breath;
+    const reach = v.action?.type === 'gather' && !v.reducedMotion
+      ? Math.max(0,1-(v.feedbackTime-v.action.started)/.36) : 0;
+    const body=-Math.abs(stride)*1.7+breath+reach*6;
     function leg(x,ph,back){const foot=x+ph*6.8,lift=Math.max(0,ph)*3;
       stroke(c,back?'#2a3840':'#37494d',6,[x,-18+body,x+ph*3.4,-9+body,foot,-3-lift]);stroke(c,'#252e32',4.2,[foot-2,-2-lift,foot+3.7,-2-lift]);stroke(c,'#a79978',1.1,[foot-2,-.3-lift,foot+4.6,-.3-lift]);}
     leg(-3,-stride,true);leg(3,stride,false);
     c.translate(0,body);
+    stroke(c,'#dde5d4',1,[4,-49,7,-46,9,-42]);
     shape(c,'#a95137',[-5,-39,3,-40,8,-35,6,-25,8,-18,2,-16,-8,-18,-8,-22]);
     shape(c,'#c76b42',[-4,-38,1,-40,5,-37,3,-29,3,-20,-5,-20,-5,-25]);
+    stroke(c, '#efab68', 1.4, [5,-36,5,-31,8,-25,8,-19]);
     shape(c,'#844c39',[-5,-24,6,-26,7,-22,-5,-20]);stroke(c,'#e0a06b',1.3,[-5,-36,-4,-29]);
     shape(c,'#5f6b5b',[-11,-36,-6,-38,-3,-33,-5,-22,-11,-23,-13,-28]);stroke(c,'#b2aa85',2,[-12,-34,-6,-34]);box(c,'#49594e',-13,-27,8,3);
     shape(c,'#352f2e',[-6,-42,-1,-49,5,-48,9,-44,8,-40,5,-36,-1,-37]);
@@ -217,7 +221,7 @@ window.EmberActors = (() => {
     shape(c,'#63756c',[-5,-39,2,-40,6,-38,3,-35,-2,-36]);stroke(c,'#d3b889',1,[0,-38,4,-38]);
     const striking=p.strike>0;
     const swing=striking?(1-p.strike/.36)*Math.PI:0;
-    const armSwing=striking?-18+Math.sin(swing)*13:s.ward>0?-9:stride*3;
+    const armSwing=striking?-18+Math.sin(swing)*13:s.ward>0?-9:stride*3+reach*15;
     stroke(c,'#854931',6,[3,-34,6,-28+armSwing*.25,10,-26+armSwing]);stroke(c,'#d78a52',2.5,[4,-34,7,-29+armSwing*.25,9,-27+armSwing]);oval(c,'#53493c',11,-26+armSwing,2.7,2.5);
     if(striking){
       const ax=17+Math.sin(swing)*11,ay=-46+Math.sin(swing)*10;
@@ -236,20 +240,28 @@ window.EmberActors = (() => {
     const dir=w.dir<0?-1:1;
     const motion=w.mode==='windup'?-0.45:Math.sin(t*(w.mode==='strike'?20:11)+w.x*.008);
     const crouch=w.mode==='windup'?w.cue*5:w.mode==='strike'?-4:0;
-    c.save();c.scale(dir*1.32,1.32);oval(c,'rgba(23,39,48,.32)',0,-1,23,4);
+    c.save();c.scale(dir*1.52,1.52);oval(c,'rgba(23,39,48,.32)',0,-1,23,4);
     for(let i=0;i<4;i++){
       const x=i<2?-11:9, ph=motion*(i%2?1:-1);
       stroke(c,i%2?'#344451':'#263745',3.2,[x,-13+crouch,x+ph*3,-7,x+ph*5-1,-1,x+ph*5+2,-1]);
     }
     c.translate(0,crouch);
     shape(c,'#33434e',[-23,-15,-32,-11,-27,-17,-17,-23,-8,-23,0,-21,10,-24,14,-30,17,-34,19,-28,22,-31,22,-25,29,-19,34,-17,32,-14,24,-15,19,-17,13,-13,5,-10,-8,-12,-14,-13,-18,-10]);
+    shape(c,'#394d58',[11,-25,16,-31,17,-25,23,-25,34,-18,33,-13,25,-11,19,-15,15,-12,9,-12]);
     shape(c,'#67777a',[-26,-16,-17,-23,-8,-24,1,-22,11,-25,15,-30,16,-25,12,-20,7,-18,-6,-19,-14,-18,-19,-19]);
     shape(c,'#80908d',[14,-22,18,-27,20,-24,26,-20,23,-20,20,-21]);const aggro=w.mode==='windup'||w.mode==='strike';
     oval(c,aggro?'#ffc578':'#f7bd60',22,-22,aggro?2.2:1.5,aggro?1.7:1.1);
+    stroke(c,'#7d9092',.95,[-22,-19,-16,-24,-8,-25,1,-23,11,-26,16,-33]);
+    stroke(c,'#203542',1,[9,-18,6,-15,2,-15,0,-12]);
+    stroke(c,'#aab4ab',.82,[23,-19,28,-17,32,-17]);
     box(c,'#182a38',31,-18,3,2);
+    if(aggro){
+      shape(c,'#222e39',[21,-15,33,-14,27,-11,21,-12]);
+      shape(c,'#e8d7b3',[26,-15,28,-15,27,-12,31,-14,32,-14,30,-12]);
+    }
     if(w.mode==='windup'){
-      stroke(c,'#ef9970',1.4,[13,-46,18,-42,23,-46]);
-      stroke(c,'rgba(251,187,118,.46)',1.1,[15-w.cue*4,-50,18,-47,21+w.cue*4,-50]);
+      stroke(c,'#ef9970',1.55,[12,-47,18,-42,24,-47]);
+      stroke(c,'rgba(251,187,118,.72)',1.25,[14-w.cue*5,-52,18,-49,22+w.cue*5,-52]);
     }
     c.restore();
   }
@@ -258,10 +270,26 @@ window.EmberActors = (() => {
     const drawAt=(x,fn)=>{const sx=x-v.camera;if(sx < -135 || sx>1415)return;c.save();c.translate(sx,ground(x));fn();c.restore();};
     landmarks(c,v,drawAt);
     for(const e of s.entities){if(e.active===false&&e.kind!=='food')continue;drawAt(e.x,()=>{
-      switch(e.kind){case 'hut':hut(c,v.time,s);break;case 'beacon':relay(c,v.time,s);break;case 'shelter':if(s.shelter)bed(c,v.time,s);break;case 'fire':fire(c,v.time,s);break;default:resource(c,e,v.time);}
+      switch(e.kind){
+        case 'hut': hut(c,v.time,s); break;
+        case 'beacon': relay(c,v.time,s); break;
+        case 'shelter': {
+          const age = v.reducedMotion ? Infinity : EmberFeedback.age('shelter',v.feedbackTime);
+          const rise = Math.min(1,age/.63);
+          if(rise<1){
+            // Set the frame into the snow first, then unfold the cover over it.
+            stroke(c,'#a58461',2,[-42,0,-10,-48*rise,17,-49*rise,46,0]);
+            c.scale(1,.2+.8*rise);
+            c.globalAlpha=rise;
+          }
+          bed(c,v.time,s); break;
+        }
+        case 'fire': fire(c,v.time,s); break;
+        default: c.scale(1.16,1.16); resource(c,e,v.time);
+      }
     });}
     for(const w of s.wolves)drawAt(w.x,()=>wolf(c,w,v.time));
-    drawAt(s.player.x,()=>hiker(c,v.time,s));
+    drawAt(s.player.x,()=>hiker(c,v.time,s,v));
   }
   return {draw};
 })();

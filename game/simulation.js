@@ -112,8 +112,8 @@
       updateInterface();
     }
 
-    function emit(type, text, x = state.player.x) {
-      state.events.push({ id: ++eventId, type, text, x, time: state.time });
+    function emit(type, text, x = state.player.x, details = undefined) {
+      state.events.push({ id: ++eventId, type, text, x, time: state.time, details });
       if (state.events.length > 48) state.events.shift();
     }
 
@@ -221,7 +221,7 @@
       item.available = false;
       if (item.kind !== 'hut') item.active = false;
       if (item.renewable) item.refillAt = state.time + item.renewable;
-      emit('gather', `+ ${suppliesText(item.loot)}`, item.x);
+      emit('gather', `+ ${suppliesText(item.loot)}`, item.x, { kind: item.kind });
     }
 
     function win() {
@@ -318,7 +318,7 @@
         case 'shelter':
           state.shelter = true;
           entity('windbreak').active = true;
-          emit('build', 'Windbreak built. Camp holds its heat longer.', entity('windbreak').x);
+          emit('build', 'Windbreak built. Camp holds its heat longer.', entity('windbreak').x, { kind: 'shelter' });
           break;
         case 'wrap':
           state.wrap = true;

@@ -339,6 +339,16 @@ kbd {
   border-left: 0.16cqw solid var(--glacier);
   font-size: 0.89cqw;
 }
+.toast[data-event="gather"] {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#stage:has(.menu-layer[data-menu="craft"]:not([hidden])) .context-action { visibility: hidden; }
 .toast[data-tone="warning"] { border-left-color: var(--rust); }
 .toast[data-tone="warm"] { border-left-color: var(--brass); }
 
@@ -498,7 +508,7 @@ kbd {
   place-items: center;
   background: rgba(6, 14, 18, 0.39);
 }
-.menu-layer[data-menu="craft"] { background: rgba(6, 14, 18, 0.20); }
+.menu-layer[data-menu="craft"] { background: linear-gradient(90deg, transparent 42%, #09171d52); }
 .field-panel {
   width: 36cqw;
   padding: 1.22cqw 1.43cqw 1.37cqw;
@@ -527,38 +537,75 @@ kbd {
   position: absolute;
   right: 2.07cqw;
   bottom: 9.12cqw;
-  width: 30.6cqw;
+  width: 32cqw;
+  background: linear-gradient(147deg, #304349, #18292f 70%);
 }
-.recipe-list { display: grid; gap: 0.52cqw; margin-top: 0.83cqw; }
-.recipe {
-  padding: 0.55cqw 0.63cqw;
-  border: var(--hairline) solid rgba(148, 166, 158, 0.30);
-  background: rgba(13, 25, 31, 0.44);
-}
-.recipe button {
+.kit-progress {
   display: flex;
-  width: 100%;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75cqw;
-  padding: 0.49cqw 0.64cqw;
-  border: var(--hairline) solid #7c8a80;
-  background: linear-gradient(#405158, #2a3a42);
-  color: #f0ebdc;
-  font-size: 1.05cqw;
-  font-weight: 650;
-  text-align: left;
+  padding: .64cqw 0 .13cqw;
+  color: #dbcbb2;
+  font-size: .94cqw;
 }
-.recipe button:not(:disabled):hover { background: #4b5e66; }
-.recipe button:disabled { color: #aab8b8; background: #243239; border-color: #526264; }
-.recipe-cost { color: #e4be91; font-size: 0.86cqw; font-weight: 550; white-space: nowrap; }
-.recipe button:disabled .recipe-cost { color: #bdad97; }
-.recipe-hint {
-  margin: 0.39cqw 0.14cqw 0.04cqw;
-  color: #c3d0ce;
-  font-size: 0.92cqw;
+.kit-steps { display: flex; gap: .33cqw; }
+.kit-steps i { width: 1.92cqw; height: .23cqw; background: #5a6b6a; }
+.kit-steps i.complete { background: #e4b579; }
+.recipe-list { display: grid; margin-top: .52cqw; }
+.recipe {
+  display: grid;
+  grid-template-columns: 4.7cqw 1fr;
+  gap: .80cqw;
+  padding: .68cqw 0 .64cqw;
+  border-top: 1px solid #61736f7d;
+}
+.recipe-drawing {
+  width: 4.5cqw;
+  height: 3.75cqw;
+  align-self: start;
+  padding: .36cqw;
+  color: #b5c9c7;
+  background: repeating-linear-gradient(0deg,#34484c86 0 1px,transparent 1px 7px),
+              repeating-linear-gradient(90deg,#34484c86 0 1px,transparent 1px 7px), #23363d;
+  border: 1px solid #546b70;
+}
+.recipe-drawing path { fill: #d7bc8d27; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; }
+.recipe[data-state="complete"] .recipe-drawing, .recipe[data-state="ready"] .recipe-drawing { color: #edbc7f; }
+.recipe-copy { position: relative; }
+.recipe-name { margin: 0; color: #f4ecda; font: 400 1.32cqw/1.13 Georgia, serif; }
+.recipe-benefit, .recipe-hint {
+  margin: .21cqw 0 .4cqw;
+  color: #c4d1cf;
+  font-size: .91cqw;
   line-height: 1.24;
 }
+.recipe-cost, .recipe-material { display: inline-flex; align-items: center; gap: .27cqw; }
+.recipe-cost { flex-wrap: wrap; margin-right: .43cqw; }
+.recipe-material {
+  padding: .06cqw .38cqw .06cqw .15cqw;
+  border: 1px solid #63786e;
+  color: #f2d7a8;
+  background: #24383a;
+  font-size: .88cqw;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.recipe-material.short { color: #f0b0a0; border-color: #98635b; background: #402c2b; }
+.recipe-material svg { width: 1.46cqw; height: 1.46cqw; }
+.recipe button {
+  float: right;
+  min-height: 1.76cqw;
+  padding: .25cqw .49cqw;
+  border: 1px solid #bf9867;
+  background: #e1b57e;
+  color: #261e1b;
+  font-size: .9cqw;
+  font-weight: 720;
+}
+.recipe button:not(:disabled):hover { background: #f4c88d; }
+.recipe button:disabled { color: #b2bfbd; background: #26383e; border-color: #506669; }
+.recipe[data-state="complete"] button { color: #efcb94; border-color: #9b845e; }
+.recipe-hint { clear: both; margin-top: .45cqw; }
 .guide-notes { display: grid; gap: 0.55cqw; margin: 0.7cqw 0 0; }
 .guide-notes div {
   display: grid;
