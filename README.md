@@ -1,5 +1,9 @@
 # The Last Ember
 
+[![make.fun competition](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![Rank](https://make.fun/badge/best-survival-game-20261130-2200/dxtafade/the-last-ember/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard)
+[![Reward](https://make.fun/badge/best-survival-game-20261130-2200/dxtafade/the-last-ember/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200)
+
 Your expedition is stranded in a frozen mountain pass. Gather food and fuel, build a windbreak, and repair the emergency beacon on Relay Ridge. Keep the fire alive and survive five nights until rescue.
 
 ## Play locally
