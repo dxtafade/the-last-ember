@@ -1,0 +1,10 @@
+/.codex/
+/.environment-check/
+/.playwright-mcp/
+/.work/
+/out/
+/.env
+/.env.*
+.DS_Store
+/transcripts/
+/transcripts*.tar.gz

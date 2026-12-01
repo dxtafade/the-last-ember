@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171c">
+  <title>The Last Ember</title>
+  <link rel="stylesheet" href="interface.css">
+  <script defer src="land.js"></script>
+  <script defer src="simulation.js"></script>
+  <script defer src="actors.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="interface.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-crest" viewBox="0 0 48 48">
+      <path d="M24 1.5 44 12.8v22.4L24 46.5 4 35.2V12.8zM8 33l10-13 4 6 6-11 12 18M18 20l-.5 6 2-1M28 15l.8 7 2-1 2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M25 27c-.5 4-4.8 5-4.8 8a3.8 3.8 0 1 0 7.6 0c0-1.2-.5-2.2-1.4-3 0 1-1 1.6-1.3 1.9.5-2.6.9-4.8-.1-6.9Z" fill="#efb371"/>
+      <path d="M24 9v4m-2-2h4" stroke="#efb371" stroke-width="1"/>
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24">
+      <path d="M12 20 4.2 12.8c-5.2-4.7 2.4-11 7.8-5.8 5.4-5.2 13 1.1 7.8 5.8L12 20Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4.2 11h4l2-2 2.8 4 1.6-2h5.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-hunger" viewBox="0 0 24 24">
+      <path d="M7.2 3v5m-2.5-5v4.7c0 1 .9 2.1 2.5 2.1s2.6-1.1 2.6-2.1V3M7.2 9.8v11m9.5 0V3c-2.9.9-3.8 5.5-3.8 9.1h3.8" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-heat" viewBox="0 0 24 24">
+      <path d="M13 3c.8 4.8-4.8 6-4.8 9.4 0 1.1.4 1.7.9 2.3-1.7 0-2.9-1.3-3.2-2.7C4 14 4.8 20.5 11.8 21c4.5.1 7.6-2.9 7.3-6.4-.2-3.2-1.6-4.8-3.6-6.3.4 2.1.3 3.4-.3 4.1C15.2 8.9 15 5.4 13 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-wood" viewBox="0 0 30 30">
+      <path d="m7 22 11-15 4 1 2.7 3.7L14 26l-6-1.5z" fill="#685044" stroke="#bb9272" stroke-width=".9"/>
+      <path d="m15 22 9-11 3 3-.1 4.7L18 28l-4-2z" fill="#4b3b36" stroke="#967258" stroke-width=".8"/>
+      <path d="m9 20 10.5-12m-5 14L24 10M18 24l7-8" fill="none" stroke="#d1a886" stroke-width=".85"/>
+      <ellipse cx="10.8" cy="23.2" rx="3.8" ry="2.5" fill="#b08767" stroke="#e4bb93" stroke-width=".8" transform="rotate(25 10.8 23.2)"/>
+      <ellipse cx="10.7" cy="23.2" rx="1.9" ry="1" fill="none" stroke="#6d5146" stroke-width=".7" transform="rotate(25 10.7 23.2)"/>
+      <path d="m14 25 3.2-2.2 2.7 2.6-2.1 2.3z" fill="#977557" stroke="#c29771" stroke-width=".8"/>
+    </symbol>
+    <symbol id="icon-stone" viewBox="0 0 30 30">
+      <path d="m5 21 3.5-8.4 7.5-4 6.1 4.2 3 8.2-5.7 3H9.6z" fill="#494d52" stroke="#939f9e" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="m8.5 12.6 7.5-4 6.1 4.2-5.7 4-7.2-.9z" fill="#849998"/>
+      <path d="m16.4 16.8 5.7-4 3 8.2-5.7 3z" fill="#586669"/>
+      <path d="m9.6 24-.4-8.1 7.2.9 3 7.2z" fill="#666f73"/>
+      <path d="m10 15.5 5.9 1.1 5.7-3.4m-6.3 4 .9 2.9" fill="none" stroke="#adbdbc" stroke-width=".65"/>
+    </symbol>
+    <symbol id="icon-food" viewBox="0 0 30 30">
+      <path d="M14 14c1.4-5.6 5.7-6.9 10.5-7.5-1 4.2-4 6.8-8.4 7.8M15 13c-.8-4.3-3.7-6-7.4-5.2.7 3.5 3.9 6.2 7.4 5.2Z" fill="#728a72" stroke="#aeb59a" stroke-width=".75"/>
+      <path d="M14 12.8 13 17m2-4.2 4.1 4.9m-5.2-3-5.2 4" fill="none" stroke="#a9a68e" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="8.8" cy="20.1" r="3.7" fill="#8f4d51" stroke="#d99085" stroke-width=".7"/>
+      <circle cx="20.6" cy="19.5" r="3.7" fill="#a75154" stroke="#dd9590" stroke-width=".7"/>
+      <circle cx="14.5" cy="23" r="4" fill="#b05f5b" stroke="#e29d90" stroke-width=".7"/>
+      <path d="M7.7 18.8h.4m11.4-.6h.4m-6.5 3.4h.5" stroke="#f2c0a4" stroke-width="1.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-scrap" viewBox="0 0 30 30">
+      <path d="m6 11 9-3 8 4 2 7.5-7.5 4.3L8 21.5z" fill="#556d76" stroke="#9cb5bc" stroke-width=".85" stroke-linejoin="round"/>
+      <path d="m6 11 11 3 6-2m-6 2 .5 9.8M8 21.5l4.8-3.1 4.7 5.4" fill="none" stroke="#8a9da0" stroke-width=".75"/>
+      <path d="m14 8.5 3.1 5.1 4.9-1.4m-9.2 6.2 2.8 2.8" fill="none" stroke="#c0d2d2" stroke-width=".85"/>
+      <path d="m22.2 16.6-2.5 1.2.1 1.2 2.8-1.2z" fill="#bd8464"/>
+    </symbol>
+    <symbol id="icon-kit" viewBox="0 0 24 24">
+      <path d="M5 7h14l2 3v9H3v-9zm4 0V4h6v3M3 12h18m-11-1v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-beacon" viewBox="0 0 24 24">
+      <path d="M7 21h10m-8 0 3-13 3 13m-5-4h4m-6-7a5 5 0 0 1 0-6m8 0a5 5 0 0 1 0 6M5.2 12a8.4 8.4 0 0 1 0-10m13.6 0a8.4 8.4 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="7" r="1.4" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24">
+      <path d="M12 22s6.3-7.8 6.3-12.2a6.3 6.3 0 1 0-12.6 0C5.7 14.2 12 22 12 22Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="12" cy="9.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="icon-escape" viewBox="0 0 24 24">
+      <path d="M9 5v14m6-14v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="m8 5 11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <main id="stage" data-mode="ready" aria-label="The Last Ember">
+    <canvas id="world" tabindex="-1" width="1280" height="720" aria-label="Side view of a snowy mountain pass and its expedition camp"></canvas>
+    <div class="edge-shade" aria-hidden="true"></div>
+
+    <div class="field-ui" id="field-ui">
+      <header class="masthead">
+        <svg class="crest" aria-hidden="true"><use href="#icon-crest"></use></svg>
+        <h1><span>The Last</span>Ember</h1>
+      </header>
+
+      <aside class="navigation" aria-label="Expedition progress">
+        <div class="chronometer">
+          <svg class="clock" viewBox="0 0 50 50" aria-hidden="true">
+            <circle cx="25" cy="25" r="23" class="clock-rim"></circle>
+            <circle cx="25" cy="25" r="19.5" class="clock-indices"></circle>
+            <path class="clock-horizon" d="M11 25h28"></path>
+            <g id="clock-needle">
+              <path d="M25 7 29 26 25 23 21 26z" class="clock-hand"></path>
+              <path d="m25 43-4-19 4 3 4-3z" class="clock-tail"></path>
+            </g>
+            <circle cx="25" cy="25" r="2" class="clock-pin"></circle>
+          </svg>
+          <div class="phase-readout">
+            <span id="day-count">Day 1 of 5</span>
+            <span class="phase" id="clock-phase">Daylight</span>
+          </div>
+          <button class="icon-button pause-button" type="button" data-action="pause" aria-label="Pause and settings" title="Pause and settings (Esc)">
+            <svg aria-hidden="true"><use href="#icon-escape"></use></svg>
+          </button>
+        </div>
+        <div class="day-track" id="day-track" aria-hidden="true"><span></span></div>
+        <div class="beacon-meter">
+          <svg aria-hidden="true"><use href="#icon-beacon"></use></svg>
+          <span>Beacon</span>
+          <div class="beacon-pips" id="beacon-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span id="beacon-count" class="screen-reader">0 of 3 repairs</span>
+        </div>
+        <div class="route-profile" id="route-profile" aria-label="Your position on the pass">
+          <svg viewBox="0 0 200 29" aria-hidden="true">
+            <path id="route-ground"></path>
+            <path id="route-camp"></path>
+            <path id="route-relay"></path>
+            <circle id="route-player" r="2.4"></circle>
+          </svg>
+          <div class="route-labels" aria-hidden="true"><span>W</span><span>Camp</span><span>Relay</span><span>E</span></div>
+        </div>
+      </aside>
+
+      <section class="brief" id="brief" aria-labelledby="brief-title">
+        <h2 id="brief-title">Survive the pass.</h2>
+        <p>Keep the fire alive. Repair the ridge beacon and hold out for five nights.</p>
+        <button class="field-button primary" type="button" data-action="start">
+          <svg aria-hidden="true"><use href="#icon-play"></use></svg>
+          <span>Begin expedition</span>
+          <kbd>Enter</kbd>
+        </button>
+      </section>
+
+      <aside class="objective" id="objective-area" aria-label="Current objective" hidden>
+        <svg aria-hidden="true"><use href="#icon-location"></use></svg>
+        <div><span id="location">Base Camp</span><span id="objective">Survive five nights.</span></div>
+      </aside>
+
+      <div class="action-space">
+        <button class="context-action" id="context-action" type="button" data-action="interact" hidden>
+          <kbd>E</kbd><span id="context-label">Interact</span><span id="context-cost"></span>
+        </button>
+        <p class="rest-notice" id="rest-notice" hidden>Resting by the fire. Move to get up.</p>
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+        <div class="touch-movement" id="touch-movement" hidden>
+          <button class="icon-button" type="button" data-move="left" aria-label="Move left">←</button>
+          <button class="icon-button" type="button" data-move="right" aria-label="Move right">→</button>
+        </div>
+      </div>
+
+      <footer class="field-dock" aria-label="Field instruments">
+        <div class="dock-shell">
+          <section class="vitals" aria-label="Vital signs">
+            <div class="gauge health" data-gauge="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="gauge-label"><svg aria-hidden="true"><use href="#icon-heart"></use></svg><span>Health</span><span class="gauge-value">100</span></div>
+              <div class="gauge-track" aria-hidden="true"><span></span></div>
+            </div>
+            <div class="gauge hunger" data-gauge="hunger" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="gauge-label"><svg aria-hidden="true"><use href="#icon-hunger"></use></svg><span>Hunger</span><span class="gauge-value">100</span></div>
+              <div class="gauge-track" aria-hidden="true"><span></span></div>
+            </div>
+            <div class="gauge warmth" data-gauge="warmth" role="meter" aria-label="Warmth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="gauge-label"><svg aria-hidden="true"><use href="#icon-heat"></use></svg><span>Warmth</span><span class="gauge-value">100</span></div>
+              <div class="gauge-track" aria-hidden="true"><span></span></div>
+            </div>
+          </section>
+          <section class="pack" aria-label="Pack inventory">
+            <h2>Pack</h2>
+            <div class="inventory">
+              <div class="inventory-item"><svg aria-hidden="true"><use href="#icon-wood"></use></svg><div><span data-count="wood">0</span><span>Wood</span></div></div>
+              <div class="inventory-item"><svg aria-hidden="true"><use href="#icon-stone"></use></svg><div><span data-count="stone">0</span><span>Stone</span></div></div>
+              <div class="inventory-item"><svg aria-hidden="true"><use href="#icon-food"></use></svg><div><span data-count="food">0</span><span>Food</span></div></div>
+              <div class="inventory-item"><svg aria-hidden="true"><use href="#icon-scrap"></use></svg><div><span data-count="scrap">0</span><span>Scrap</span></div></div>
+            </div>
+          </section>
+          <section class="camp" aria-label="Camp status">
+            <div class="camp-fuel">
+              <svg aria-hidden="true"><use href="#icon-heat"></use></svg>
+              <div><div class="fuel-label"><span>Fire</span><span id="fuel-value">0%</span></div>
+                <div class="fuel-track" id="fuel-track" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <button class="field-button kit-button" type="button" data-action="craft" aria-expanded="false" aria-controls="kit-panel">
+              <svg aria-hidden="true"><use href="#icon-kit"></use></svg><span>Camp kit</span><kbd>B</kbd>
+            </button>
+          </section>
+        </div>
+
+        <nav class="controls" aria-label="Expedition controls">
+          <span class="move-hint"><kbd>A</kbd><kbd>D</kbd> <span>Move</span></span>
+          <button type="button" data-action="interact"><kbd>E</kbd><span>Interact</span></button>
+          <button type="button" data-action="eat"><kbd>Q</kbd><span>Eat</span></button>
+          <button type="button" data-action="ward"><kbd>F</kbd><span>Flare</span></button>
+          <button type="button" data-action="axe"><kbd>R</kbd><span>Ice axe</span></button>
+          <button class="help-button" type="button" data-action="help"><kbd>?</kbd><span>Field guide</span></button>
+        </nav>
+      </footer>
+    </div>
+
+    <div class="menu-layer" id="menu-layer" hidden>
+      <section class="field-panel kit-panel" id="kit-panel" role="dialog" aria-modal="true" aria-labelledby="kit-title" hidden>
+        <header class="panel-header">
+          <svg aria-hidden="true"><use href="#icon-kit"></use></svg>
+          <h2 id="kit-title">Camp kit</h2>
+          <button class="icon-button" type="button" data-action="close" aria-label="Close camp kit">
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div class="recipe-list">
+          <div class="recipe" data-recipe="shelter">
+            <button type="button" data-action="shelter"><span class="recipe-name">Build windbreak</span><span class="recipe-cost"></span></button>
+            <p class="recipe-hint">Build a windbreak at camp.</p>
+          </div>
+          <div class="recipe" data-recipe="wrap">
+            <button type="button" data-action="wrap"><span class="recipe-name">Make insulation</span><span class="recipe-cost"></span></button>
+            <p class="recipe-hint">Line your coat at camp.</p>
+          </div>
+          <div class="recipe" data-recipe="rest">
+            <button type="button" data-action="rest"><span class="recipe-name">Rest by the fire</span><span class="recipe-cost"></span></button>
+            <p class="recipe-hint">Advance time by a lit fire.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="field-panel reference-panel" id="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+        <header class="panel-header">
+          <h2 id="guide-title">Field guide</h2>
+          <button class="icon-button" type="button" data-action="close" aria-label="Close field guide">
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <dl class="guide-notes">
+          <div><dt><kbd>A</kbd><kbd>D</kbd> Move</dt><dd>Use the arrow keys or click the trail. Click supplies to walk over and gather them.</dd></div>
+          <div><dt><kbd>E</kbd> Interact</dt><dd>Gather supplies, feed the campfire or repair the beacon on the eastern ridge.</dd></div>
+          <div><dt><kbd>Q</kbd> Eat</dt><dd>Use food from your pack to recover hunger.</dd></div>
+          <div><dt><kbd>F</kbd> Flare</dt><dd>Burn one wood to drive off wolves. A lit campfire also keeps them at bay.</dd></div>
+          <div><dt><kbd>R</kbd> Ice axe</dt><dd>Drive a wolf back at close range. Time your swing before the lunge hits.</dd></div>
+          <div><dt><kbd>B</kbd> Camp kit</dt><dd>Build a windbreak, insulate your coat or rest beside a lit fire.</dd></div>
+        </dl>
+      </section>
+
+      <section class="field-panel reference-panel" id="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <header class="panel-header">
+          <h2 id="pause-title">Expedition paused</h2>
+          <button class="icon-button" type="button" data-action="close" aria-label="Close settings">
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div class="volume-control">
+          <label for="volume">Sound level</label>
+          <input id="volume" type="range" min="0" max="100" value="60">
+          <output id="volume-value" for="volume">60%</output>
+        </div>
+        <div class="panel-actions">
+          <button class="field-button primary" id="resume-button" type="button" data-action="close">Resume <kbd>Esc</kbd></button>
+          <button class="field-button" type="button" data-action="help">Field guide <kbd>?</kbd></button>
+        </div>
+      </section>
+
+      <section class="field-panel outcome-panel" id="outcome-panel" role="dialog" aria-modal="true" aria-labelledby="outcome-title" hidden>
+        <svg class="outcome-crest" aria-hidden="true"><use href="#icon-crest"></use></svg>
+        <h2 id="outcome-title">Expedition ended</h2>
+        <p id="outcome-reason"></p>
+        <button class="field-button primary" id="restart-button" type="button" data-action="restart"><span>Try again</span><kbd>Enter</kbd></button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
